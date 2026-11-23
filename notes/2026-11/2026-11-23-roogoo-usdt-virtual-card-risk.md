@@ -23,6 +23,8 @@ public_level: sanitized
 # Roogoo「免费Visa虚拟卡」推广视频拆解
 
 > 群内线索：王庆山 2026-11-23 转来 B 站视频《免费申请visa虚拟卡，支付》(BV1evyazyEm1)。
+>
+> **本文回答「这个能不能用」。要了解这类灰色通道到底怎么运作、为什么会崩、我们防到哪一层，见同目录 `2026-11-23-u-card-gray-channel-mechanics.md`，判断清单见 `playbooks/gray-payment-channel-red-flags.md`。**
 
 ## 1. 这是什么
 
