@@ -18,6 +18,8 @@ tool_tags: [TypeScript, Node.js 24.10, MCP, Skills, App Server]
 value_stage: 学习理解
 risk_tags: [pre-alpha, 无沙箱隔离, 国内可用性未验证, 厂商自报基准, 成本/性能未独立复测]
 public_level: public
+updated: 2026-12-01
+revision_note: 补 Superagent 归属与移植时间线（DeepSeek 原版 vs AGH 增量）
 ---
 
 # Agnes Harness（AGH）：为"前场交付"（FDE）造的开源 Agent 运行时，把每个客户的差异做成插件
@@ -71,9 +73,15 @@ AgnesAI Labs 于 2026-09-22 开源的 Agent 运行时（Apache-2.0，TypeScript 
 
 `dsh-superagent` 本身是 DeepSeek 今年 10-31 开的研究原型（24.8k star），README 自称"仅供研究参考，非 DeepSeek 官方产品、可能仍有 bug"。它的定位是**一个 GitHub 仓库的主动型编码 agent**：监听 GitHub 与（可选）飞书 → 校验请求人权限 → 每张工单开独立会话与工作目录 → 完成后回原对话（例如提 PR）→ 面板列出"等人处理"的事项。它的工作原则写在 `docs/000-philosophy.md`：**拿最少的人类注意力、给最多的价值；只在被请求或团队规则允许时动手，只在有人必须行动或能用到结果时开口。**
 
-对 AGH 的三个判断因此成立：① 它不是原创架构，是把几个开源 harness 组件快速装进一个产品壳；② 功能面铺得比成熟度快得多，pre-alpha 是必然；③ 飞书接入那段是从 DeepSeek 原型原样继承的，工程细节反而比 AGH 自己的文档更扎实（见下）。
+**归属与时间线（2026-12-01 补，GitHub API + NOTICE 一手核实）**：Superagent 是 DeepSeek 的，不是 Agnes 的。AGH 只是把它当默认插件装进来。可核对的三条硬证据：
 
-Superagent 的飞书接入（`src/sources/feishu*.ts`）值得单独看：出站消息用稳定幂等键 + 持久化投递标记，崩溃/超时后不重发而是挂起等人工对账；判定"消息已被撤回/群已解散"只接受接口结构化拒绝（code `230011`），不靠文本匹配；回复前先用同一 bot 校验目标会话与消息。这套写法比大多数飞书机器人集成严谨。
+- AGH `NOTICE` 原文：`Superagent in packages/superagent: ported from dsh-superagent (…commit 8c32a9d…). Copyright (c) 2026 DeepSeek Harness Team. MIT License.`，且每个拷贝文件头带 `Adapted from dsh-superagent (MIT)`。
+- 仓库创建时间：AGH `2026-09-22`，dsh-superagent `2026-10-31`（GitHub API `created_at`）。
+- 移植提交：`0950793 feat(superagent): port core, policy and store from dsh-superagent`，提交时间 `2026-11-14 06:44Z`——**比 DeepSeek 开源晚两周**。也就是说 AGH 9 月开源时根本没有 Superagent，是看到 DeepSeek 开源后才搬进主干的。对外讲"AGH 有 Superagent 能力"必须带这个时间前提。
+
+对 AGH 的三个判断因此成立：① 它不是原创架构，是把几个开源 harness 组件快速装进一个产品壳；② 功能面铺得比成熟度快得多，pre-alpha 是必然；③ 飞书接入那段是**源码级移植**（同名文件一一对应），不是"原样继承"：AGH 版明显增厚（`feishu.ts` 139→391 行，`feishu-loops.ts` 267→394 行），并额外拆出 `feishu-client.ts` / `feishu-io.ts` / `feishu-setup.ts` / `app/feishu-stream.ts` 和 e2e 测试。
+
+Superagent 的飞书接入（`src/sources/feishu*.ts`）值得单独看：出站消息用稳定幂等键 + 持久化投递标记，崩溃/超时后不重发而是挂起等人工对账；幂等去重挂在"由 message id 派生的 trigger id"上（AGH 版注释原文：`Dedupes by the existing message-derived Trigger id`）；判定"消息已被撤回/群已解散"只接受接口结构化拒绝（code `230011`），不靠文本匹配；回复前先用同一 bot 校验目标会话与消息。**这套设计的作者是 DeepSeek，AGH 是搬运+增厚**——抄的时候去读原版，别把 AGH 的包装当原创。
 
 ## 4. 我学到了什么
 
