@@ -57,6 +57,24 @@ AgnesAI Labs 于 2026-09-22 开源的 Agent 运行时（Apache-2.0，TypeScript 
 6. **按角色给界面**：插件可以带前端面板/全栈插件，客服主管和仓管看到的不是同一个屏。
 7. **安装即审查**：安装插件前先展示版本、来源、完整性摘要、所需能力、许可证，确认后装载。
 
+## 3.5 关键事实：它是"组装"出来的，内核来自 DeepSeek 的 Superagent
+
+查 `NOTICE` 和 `packages/superagent/README.md` 得到的血缘（这部分决定了怎么评价它）：
+
+| 搬来的东西 | 来源 | 许可 |
+| --- | --- | --- |
+| `@agnes/superagent`（218 个 TS 文件，默认安装启用） | `deepseek-ai/dsh-superagent-prototype` commit `8c32a9d`，Copyright 2026 **DeepSeek Harness Team** | MIT |
+| Cordis / Cosmokit（插件框架内核，`packages/cordis`） | Shigma（Koishi 生态作者） | MIT |
+| Computer Use 适配 | **Nous Research**（2025） | MIT |
+| Windows ACL / 受限进程启动、tools-web 部分 | DeepSeek | MIT |
+| Jev agent loop（`packages/loop-jev`） | JevLoop（parkavenue9639/jevloop） | Apache-2.0 |
+
+`dsh-superagent` 本身是 DeepSeek 今年 10-31 开的研究原型（24.8k star），README 自称"仅供研究参考，非 DeepSeek 官方产品、可能仍有 bug"。它的定位是**一个 GitHub 仓库的主动型编码 agent**：监听 GitHub 与（可选）飞书 → 校验请求人权限 → 每张工单开独立会话与工作目录 → 完成后回原对话（例如提 PR）→ 面板列出"等人处理"的事项。它的工作原则写在 `docs/000-philosophy.md`：**拿最少的人类注意力、给最多的价值；只在被请求或团队规则允许时动手，只在有人必须行动或能用到结果时开口。**
+
+对 AGH 的三个判断因此成立：① 它不是原创架构，是把几个开源 harness 组件快速装进一个产品壳；② 功能面铺得比成熟度快得多，pre-alpha 是必然；③ 飞书接入那段是从 DeepSeek 原型原样继承的，工程细节反而比 AGH 自己的文档更扎实（见下）。
+
+Superagent 的飞书接入（`src/sources/feishu*.ts`）值得单独看：出站消息用稳定幂等键 + 持久化投递标记，崩溃/超时后不重发而是挂起等人工对账；判定"消息已被撤回/群已解散"只接受接口结构化拒绝（code `230011`），不靠文本匹配；回复前先用同一 bot 校验目标会话与消息。这套写法比大多数飞书机器人集成严谨。
+
 ## 4. 我学到了什么
 
 - **"差异入插件"是交付型 AI 的第一性设计**。做客户化项目的通病是为了一个客户 fork 整个 agent，第二个客户再 fork 一次，能力永远不沉淀。AGH 的做法是把工具、循环、模型适配器、界面、Skills、连接器全部做成可安装单元，站点地址/凭据/策略留配置。这是把"项目制交付"改造成"资产化交付"的具体机制。
@@ -71,9 +89,11 @@ AgnesAI Labs 于 2026-09-22 开源的 Agent 运行时（Apache-2.0，TypeScript 
 - **需要打折的部分**：
   - **基准数字是厂商自报**。README 称 ALE（Agents' Last Exam）总通过率 21.7%、总分 42.7。我打开 ALE v1.1 榜单（2026-11-18 更新）Top20 逐行核对，**没有 Agnes 条目**；第 20 名是 Codex + gpt-5-6-luna（30.3% / 50.2%），21.7% 按分数应排在更后面。可能位于榜尾或已归档的 v1.0 榜，**不能作为选型依据**，也未见独立复测。
   - **"不是沙箱"**：普通后端插件是受信任的进程内代码，审批与命令沙箱只覆盖受支持的执行路径。安装第三方插件 = 交出自己的机器。
+  - **技术报告写的比代码多（已独立验证）**：issue #677 指出 11 月技术报告 §8.5 称"受治理的 RSI 流水线已实现且有离线测试"，作者在全新副本（8432 blob / 70 包）里搜不到。我把仓库 clone 到本地复核：`playbook` 一词**只出现在 `packages/web-foundation/src/locales/settings.ts` 的界面文案里**，报告引用的 `config-v1.json`、`playbook.json` 全仓库都不存在。这条要在任何引用它的场合提醒。
+  - **真实用户反馈集中在踩坑类 bug**（17 个 issue，多数已被内部人修掉，报告质量很高，附版本号、commit、源码行号）：`~/.agh` 权限 0755 就存不了 API Key 且 `agh doctor` 八个检查项全查不出（#421，用户自己读源码定位）；墙上时钟回拨导致 `durationMs` 为负、step 直接失败（#437，同仓库别处已钳位）；`--standalone` 加载不了快照安装的包而 daemon 可以（#434）；daemon 启动失败吞掉子进程 stderr、不写审计（#435）；Windows 私有目录检查要求 `SE_DACL_PROTECTED` 但报错不说人话（#436）；E_ENVELOPE 校验失败丢字段路径导致无法定位（#431）。另有用户尝试在 Android 上跑，结论是无 arm64 预编译、沙箱拒绝 execve、需手工链接 libnode。
   - **pre-alpha**：无 npm 发布、无安装包、明确"不承诺升级"，且新旧版本数据不迁移。
   - **Windows 端到端未验收**；Web 侧只验证过本地回环，未验证公网反向代理部署。
-- **我未能确认**：与飞书/钉钉/企业微信的任何现成集成（全仓库文档未见提及）；中文场景的模型适配成熟度；实际 token 成本与延迟。
+- **已确认的一条**：AGH 内置的 Superagent 带飞书接入（`packages/superagent/src/sources/feishu*.ts`，通过 `lark-cli` 收发，含幂等与回执处理），来源是 DeepSeek 原型；但这条链路属于 Superagent 插件，不是 AGH 核心能力，也没见它对外宣称支持飞书。
 
 ## 6. 对个人能力有什么价值
 
