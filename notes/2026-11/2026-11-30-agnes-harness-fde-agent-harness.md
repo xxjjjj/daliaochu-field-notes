@@ -66,7 +66,7 @@ AgnesAI Labs 于 2026-09-22 开源的 Agent 运行时（Apache-2.0，TypeScript 
 | 搬来的东西 | 来源 | 许可 |
 | --- | --- | --- |
 | `@agnes/superagent`（218 个 TS 文件，默认安装启用） | `deepseek-ai/dsh-superagent-prototype` commit `8c32a9d`，Copyright 2026 **DeepSeek Harness Team** | MIT |
-| Cordis / Cosmokit（插件框架内核，`packages/cordis`） | Shigma（Koishi 生态作者） | MIT |
+| Cordis / Cosmokit（插件框架内核，`packages/cordis`） | Shigma（Koishi 生态作者）；AGH 实际取的是 **DeepSeek 打过补丁的 `@deepseek-ai/cordis@4.0.2`**，不是 npm 上游 | MIT |
 | Computer Use 适配 | **Nous Research**（2025） | MIT |
 | Windows ACL / 受限进程启动、tools-web 部分 | DeepSeek | MIT |
 | Jev agent loop（`packages/loop-jev`） | JevLoop（parkavenue9639/jevloop） | Apache-2.0 |
@@ -77,6 +77,7 @@ AgnesAI Labs 于 2026-09-22 开源的 Agent 运行时（Apache-2.0，TypeScript 
 
 - AGH `NOTICE` 原文：`Superagent in packages/superagent: ported from dsh-superagent (…commit 8c32a9d…). Copyright (c) 2026 DeepSeek Harness Team. MIT License.`，且每个拷贝文件头带 `Adapted from dsh-superagent (MIT)`。
 - 仓库创建时间：AGH `2026-09-22`，dsh-superagent `2026-10-31`（GitHub API `created_at`）。
+- 底座 Cordis 的专项考证见同仓 `notes/2026-12/2026-12-01-cordis-plugin-kernel.md`（含 DeepSeek 18 条补丁、AGH 为何不用 npm 上游的原因）。
 - 移植提交：`0950793 feat(superagent): port core, policy and store from dsh-superagent`，提交时间 `2026-11-14 06:44Z`——**比 DeepSeek 开源晚两周**。也就是说 AGH 9 月开源时根本没有 Superagent，是看到 DeepSeek 开源后才搬进主干的。对外讲"AGH 有 Superagent 能力"必须带这个时间前提。
 
 对 AGH 的三个判断因此成立：① 它不是原创架构，是把几个开源 harness 组件快速装进一个产品壳；② 功能面铺得比成熟度快得多，pre-alpha 是必然；③ 飞书接入那段是**源码级移植**（同名文件一一对应），不是"原样继承"：AGH 版明显增厚（`feishu.ts` 139→391 行，`feishu-loops.ts` 267→394 行），并额外拆出 `feishu-client.ts` / `feishu-io.ts` / `feishu-setup.ts` / `app/feishu-stream.ts` 和 e2e 测试。
