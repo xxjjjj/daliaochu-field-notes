@@ -1,0 +1,94 @@
+---
+title: 远程控制/远程访问工具全景（2026-12 现状）：商业 SaaS、开源自托管、串流、零信任、手机看电脑
+date: 2026-12-01
+discovery_source:
+  type: 群聊线索
+  title: 打捞处｜Airhand 能否平替 UU 远程 → 要求横向调研其他远程工具
+  url: https://github.com/sqlpxc/airhand
+primary_object:
+  type: trend_signal
+  name: 远程控制工具生态
+  url: https://github.com/topics/remote-desktop
+object_type: [open_source_project, commercial_product, trend_signal]
+source_type: [GitHub, 官网/仓库文档, 二手横评文章]
+business_tags: [ITBP, 运营]
+problem_tags: [流程提效, 降风险, 成本]
+method_tags: [自托管, 远程运维, 零信任组网]
+tool_tags: [RustDesk, CrossDesk, Airhand, Guacamole, MeshCentral, Sunshine, Snug, UU远程, ToDesk, 向日葵, ScreenConnect]
+value_stage: 学习理解
+risk_tags: [数据安全, 权限, 成本, 稳定性, 软文失真]
+public_level: sanitized
+---
+
+# 远程工具全景：先分清"你要的是哪一种远程"
+
+所有 star / 许可证 / 最近提交时间为 **2026-12-01 用 GitHub API 实测**；价格和性能数字凡出自中文横评的，一律标为二手口径（这批文章基本是软文，结论互相对立、各自推自己代理的产品）。
+
+## 1. 五类东西常被混成"远程工具"
+
+1. **商业 SaaS 远控**：向日葵、ToDesk、UU 远程、TeamViewer、AnyDesk、Parsec、Splashtop、ConnectWise ScreenConnect。装了就用的账号+验证码模式。
+2. **开源自托管远控**：RustDesk、CrossDesk、Airhand、1Remote、Apache Guacamole、MeshCentral、Tactical RMM、neko。链路和账号自己拿。
+3. **串流/低延迟游戏向**：Sunshine + Moonlight、Apollo、Parsec。目标是帧率和手柄，不是办公。
+4. **零信任 / 组网 / 隧道**：Tailscale、Firezone、Lantunnel、Pangolin。它们不给你界面，只负责"能通"。
+5. **移动端体验增强**：Snug / SnugWin、sill、OpenScreens。不自己做远控传输，专门解决"手机上看着像原生"，或者只做 Mac↔iPhone 这一条线。
+
+## 2. 开源/自托管阵营实测数据
+
+| 项目 | Stars | 建仓 | 最近提交 | 语言 | 许可 | 定位 |
+|---|---|---|---|---|---|---|
+| rustdesk/rustdesk | 132,307 | 2020-09 | 2026-11-30 | Rust | AGPL-3.0 | 自托管远控的事实标准，客户端 + hbbs/hbbr 中继，另有 Pro 付费版 |
+| SunshineStream/Sunshine | 44,155 | 2021-12 | 2026-12-01 | C++ | GPL-3.0 | 游戏串流被控端，配 Moonlight 客户端 |
+| m1k1o/neko | 22,738 | 2020-03 | 2026-11-30 | Go | Apache-2.0 | 容器里的虚拟浏览器/桌面，WebRTC，适合多人共看同屏 |
+| Termix-SSH/Termix | 16,161 | 2024-11 | 2026-12-01 | TypeScript | Apache-2.0 | 自托管服务器管理台（SSH/终端为主，不是画面远控） |
+| ClassicOldSong/Apollo | 11,783 | 2024-07 | 2026-05-21 | C++ | GPL-3.0 | Sunshine fork，按客户端原生分辨率串流；近半年没动 |
+| kunkundi/crossdesk | 9,890 | 2023-11 | 2026-12-01 | C++ | LGPL-3.0 | MiniRTC/WebRTC，支持 Web 客户端、局域网直连、MCP |
+| Ylianst/MeshCentral | 7,795 | 2017-08 | 2026-11-30 | JS | Apache-2.0 | 浏览器版 RMM：远程桌面+终端+文件+唤醒+设备清单 |
+| 1Remote/1Remote | 6,170 | 2020-03 | 2026-12-01 | C# | GPL-3.0 | 只是连接管理器/壳，底层还是 RDP/VNC/SSH |
+| Saffsanity/sill | 5,223 | 2026-09 | 2026-11-30 | Swift | Apache-2.0 | Mac 的任意窗口实时到 iPhone/iPad，触控+手写笔，无服务器 |
+| amidaware/tacticalrmm | 4,576 | 2019-10 | 2026-11-05 | Python | 自定义 | 自托管 RMM 套件（资产/脚本/告警+远控） |
+| apache/guacamole-server | 4,063 | 2016-03 | 2026-11-30 | C | Apache-2.0 | 无客户端网关：浏览器直接开 RDP/VNC/SSH，被控零安装 |
+| sqlpxc/airhand | 2,025 | 2026-10-31 | 2026-11-29 | Rust | MIT | QUIC + GPU 硬编，最高 120fps，需自建 relay |
+| zephyr4123/snug | 1,675 | 2026-11-13 | 2026-11-30 | Swift | MIT | 给 UU/CrossDesk/连连控/向日葵 增强"手机控 Mac"的原生屏 |
+| nicocart/snug-win | 145 | 2026-11-17 | 2026-11-29 | C# | MIT | 同上，Windows 版 |
+
+补充：`yetone/alma-relay`（612 stars，MIT，给 Alma Remote 自托管中继，手机控桌面）、`burakgon/OpenScreens`（484，MIT，Mac/iPhone/iPad 远控）、`nekohasekai/open-screen-sharing`（486，Kotlin）、`miroslavpejic85/p2p`（4,103，MIT，免安装 P2P 小工具，但 2024-06 后没动）、`firezone/firezone`（9,206，Apache-2.0，零信任访问，不是远控界面）。
+
+## 3. 商业阵营的口径（二手，需以官网为准）
+
+- **UU 远程**：12/1 起免费版 1080P/30 帧/8Mbps，不限时长次数、不排队无广告；4K144、HDR、多屏/虚拟屏/无线副屏归 VIP（年卡 238，老用户五折 119）；SVIP 758 只多全球节点。文件传输、远程开机、麦克风、常规隐私屏、端口映射、终端/CLI 留在免费。
+- **ToDesk**：免费版被多家口径写成 80 小时/200 次每月（2026-02 从 120h/300 次下调），付费 158/298/638 三档。
+- **向日葵**：免费版不限时长次数，付费 158/298/898-1288 三档，主打信创生态和远程开机硬件。
+- 这批数字出自中文横评软文，同一张表在不同文章里互相矛盾，**只能当趋势**：免费额度在系统性收紧，画质档位被切进付费墙。
+
+## 4. 按场景怎么选（结论）
+
+| 场景 | 首选 | 次选 | 别用 |
+|---|---|---|---|
+| 出门用手机看/控 Mac（跑 Agent、改东西） | Snug + CrossDesk | UU + Snug（Snug 官方适配） | Airhand（macOS 13+ 且 Mac 端短板多） |
+| 给业务用户做远程支持（Windows 为主，要留痕） | ScreenConnect / RustDesk Pro | MeshCentral 自建 | Airhand、p2p 这类无账号无审计的 |
+| 内网/合规环境机器互控 | CrossDesk 局域网直连 / RustDesk 自建 | Guacamole（浏览器，被控零安装） | 商业 SaaS（链路出网） |
+| 只在浏览器里协助一次，对方不装东西 | Guacamole | Airhand web console / CrossDesk Web | RDP 直连（要开端口） |
+| 高帧游戏/视频串流 | Sunshine + Moonlight | UU VIP / Parsec | 办公向远控（帧率上不去） |
+| 只要终端、不要画面 | Termix 自建 | SSH + Tailscale | 任何"远程桌面" |
+| 多地办公网打通 | Tailscale / Firezone | Pangolin / Lantunnel | 把远控当组网用 |
+
+## 5. 判断要点（比参数更重要）
+
+1. **分清"传输"和"接入"**：远控软件自己解决穿透和中继；组网工具只解决"能连到"，还要再配 RDP/VNC。两者成本结构完全不同。
+2. **自托管的隐性成本是运维**：一台中继机 + 证书 + 放行端口 + 客户端/服务端版本锁死（Airhand 明确协议不兼容）+ 没有客服兜底。省的是订阅费，花的是人力。
+3. **企业可用的门槛不在画质**：账号体系、设备分组、审计日志、权限分级、安全认证（ISO27001 之类）、离职回收。开源新项目普遍缺这块，老牌的 MeshCentral / Guacamole / ScreenConnect 才齐。
+4. **免费额度收紧是长期趋势**：三家都在 2026 年动手了。所以真正该决策的是"自建中继的能力要不要现在就建起来"，而不是"换哪个免费软件"。
+5. **中文横评文章基本是软文**：同一组产品，文章 A 说 ToDesk 第一、文章 B 说向日葵第一，价格表还互相打架。要看只能看官方价目页和官方公告。
+
+## 6. 待验证
+
+- UU 免费版 30 帧是否在局域网 P2P 下也生效（二手口径，需实测）。
+- CrossDesk 的 MCP 实际能做什么程度（官网只说"自然语言让 AI 操作远程设备"，没给工具清单）。
+- MeshCentral / Guacamole 在我们网络环境（UDP 受限）下的实际延迟。
+- RustDesk 自建中继在跨境链路上的表现（作者口径公共服务器 0.8～0.9 秒）。
+
+## 7. 下一步可做的小实验
+
+1. 一台 VPS 上同时起 RustDesk hbbs/hbbr、CrossDesk server、Airhand relay，同一台被控机、同一个网络，测"装好到能连"各花多久、延迟各多少。
+2. 用 Guacamole 做一次"对方什么都不装、浏览器直接进"的协助，记录体验和权限配置成本。
+3. 在 Mac 上用 Snug + CrossDesk 复现"手机看 Mac"的完整流程，与 UU + Snug 对比手感。
