@@ -51,6 +51,8 @@ public_level: sanitized
 | zephyr4123/snug | 1,675 | 2026-11-13 | 2026-11-30 | Swift | MIT | 给 UU/CrossDesk/连连控/向日葵 增强"手机控 Mac"的原生屏 |
 | nicocart/snug-win | 145 | 2026-11-17 | 2026-11-29 | C# | MIT | 同上，Windows 版 |
 
+> RustDesk 的数据只作为生态参照列出，**不进入任何推荐**，原因见第 6 节。
+
 补充：`yetone/alma-relay`（612 stars，MIT，给 Alma Remote 自托管中继，手机控桌面）、`burakgon/OpenScreens`（484，MIT，Mac/iPhone/iPad 远控）、`nekohasekai/open-screen-sharing`（486，Kotlin）、`miroslavpejic85/p2p`（4,103，MIT，免安装 P2P 小工具，但 2024-06 后没动）、`firezone/firezone`（9,206，Apache-2.0，零信任访问，不是远控界面）。
 
 ## 3. 商业阵营的口径（二手，需以官网为准）
@@ -65,8 +67,8 @@ public_level: sanitized
 | 场景 | 首选 | 次选 | 别用 |
 |---|---|---|---|
 | 出门用手机看/控 Mac（跑 Agent、改东西） | Snug + CrossDesk | UU + Snug（Snug 官方适配） | Airhand（macOS 13+ 且 Mac 端短板多） |
-| 给业务用户做远程支持（Windows 为主，要留痕） | ScreenConnect / RustDesk Pro | MeshCentral 自建 | Airhand、p2p 这类无账号无审计的 |
-| 内网/合规环境机器互控 | CrossDesk 局域网直连 / RustDesk 自建 | Guacamole（浏览器，被控零安装） | 商业 SaaS（链路出网） |
+| 给业务用户做远程支持（Windows 为主，要留痕） | ScreenConnect | MeshCentral 自建 | Airhand、p2p 这类无账号无审计的；RustDesk（见第 6 节） |
+| 内网/合规环境机器互控 | CrossDesk 局域网直连 | Guacamole（浏览器，被控零安装） | 商业 SaaS（链路出网）；RustDesk（见第 6 节） |
 | 只在浏览器里协助一次，对方不装东西 | Guacamole | Airhand web console / CrossDesk Web | RDP 直连（要开端口） |
 | 高帧游戏/视频串流 | Sunshine + Moonlight | UU VIP / Parsec | 办公向远控（帧率上不去） |
 | 只要终端、不要画面 | Termix 自建 | SSH + Tailscale | 任何"远程桌面" |
@@ -80,15 +82,25 @@ public_level: sanitized
 4. **免费额度收紧是长期趋势**：三家都在 2026 年动手了。所以真正该决策的是"自建中继的能力要不要现在就建起来"，而不是"换哪个免费软件"。
 5. **中文横评文章基本是软文**：同一组产品，文章 A 说 ToDesk 第一、文章 B 说向日葵第一，价格表还互相打架。要看只能看官方价目页和官方公告。
 
-## 6. 待验证
+## 6. 合规红线：别碰 RustDesk（2026-12-01 晶晶口径）
+
+晶晶明确要求：不要用 RustDesk，"会被👮找上门"。这条不是口碑问题，是**反诈风控**问题：
+
+- 国内电信诈骗里，"冒充公检法 / 客服 / 杀猪盘"最常用的手法就是让受害人装一款远程控制软件、打开共享屏幕，骗子在另一头直接操作受害人的网银。RustDesk 因为免费、可自建、无需备案、装完就能用，成了这条链里被高频使用的工具之一，于是它在反诈侧被当成了特征。
+- 后果是双向的：个人或公司装它，容易被风控标记、被要求说明用途，甚至被上门核查；反过来，凡有人让你"装个远控软件共享一下屏幕"，基本可以直接判定为诈骗。
+- 所以本仓库此前"自建 RustDesk 中继"的建议作废：企业远程支持不要走这条路，个人也不要用它当日常工具。
+
+替代路径（按上一节场景表）：企业远程支持走 ScreenConnect 或自建 MeshCentral；内网机器互控走 CrossDesk 局域网直连；对方零安装走 Guacamole。这几条同样要过公司安全评审，别默认合规。
+
+## 7. 待验证
 
 - UU 免费版 30 帧是否在局域网 P2P 下也生效（二手口径，需实测）。
 - CrossDesk 的 MCP 实际能做什么程度（官网只说"自然语言让 AI 操作远程设备"，没给工具清单）。
 - MeshCentral / Guacamole 在我们网络环境（UDP 受限）下的实际延迟。
-- RustDesk 自建中继在跨境链路上的表现（作者口径公共服务器 0.8～0.9 秒）。
+- CrossDesk / Airhand 自建中继在跨境链路上的实际延迟（公开资料里没有可信第三方数据）。
 
-## 7. 下一步可做的小实验
+## 8. 下一步可做的小实验
 
-1. 一台 VPS 上同时起 RustDesk hbbs/hbbr、CrossDesk server、Airhand relay，同一台被控机、同一个网络，测"装好到能连"各花多久、延迟各多少。
+1. 一台 VPS 上同时起 CrossDesk server 和 Airhand relay（RustDesk 不测，见第 6 节），同一台被控机、同一个网络，测"装好到能连"各花多久、延迟各多少。
 2. 用 Guacamole 做一次"对方什么都不装、浏览器直接进"的协助，记录体验和权限配置成本。
 3. 在 Mac 上用 Snug + CrossDesk 复现"手机看 Mac"的完整流程，与 UU + Snug 对比手感。
