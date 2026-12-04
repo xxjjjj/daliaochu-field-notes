@@ -35,6 +35,7 @@ public_level: public
 - 官方文档·工作任务模式（本地电脑/云电脑差异）：https://www.doubao.com/work/docs/zh-cn/articles/047323472965-work-task-mode
 - 官方文档·技能：https://www.doubao.com/work/docs/zh-cn/articles/081010973544-skills
 - 第三方模型公告（2026-11-12 全面开放）：36氪、搜狐/大河报、凤凰网转载
+- 同作者后续视频（2026-12-03，方法论层：信息×故事×视觉×交互 乘法公式）：`notes/2026-12/2026-12-03-doubao-ppt-multiplication-formula.md`
 - 同类可查实例：开源技能 Papermorph（把一个知识点做成带配音、动画、当场答题的互动网页课，装进豆包工作跑，实测 1 小时+ 出成品、消耗 28 额度）
 
 ## 3. 核心观点 / 核心能力
